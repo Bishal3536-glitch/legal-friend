@@ -5,7 +5,7 @@ bring your api key form gemini ,, for my case i use gemini pro api key , for you
 but if you want to change the api key to other llms just change the api calls to the web in the AnalyzeController.cc code
 then just use export LLM_API_KEY="your api key" command followed by sudo -E ./executable_name_in_build_folder -c ../config.json
 and remember run these command form the terminal
-after this you might be good to go**
+after this you might be good to go** oh one thing ,,   change the api key with your own api key in the llmclient.h section
 
 
 
