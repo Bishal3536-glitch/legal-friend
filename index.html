@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Legal Guardian Angel</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.min.js"></script>
+    <style>
+        body { display: flex; height: 100vh; margin: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f4f7f6; }
+        
+        /* Left Side: PDF Viewer */
+        #viewer-container { flex: 1; overflow: auto; background: #525659; padding: 20px; position: relative; display: flex; flex-direction: column; align-items: center; }
+        #pdf-canvas { display: block; margin-top: 20px; box-shadow: 0 0 15px rgba(0,0,0,0.5); background: white; }
+        
+        /* Controls Top Bar */
+        .controls { background: white; padding: 10px 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); display: flex; gap: 10px; align-items: center; z-index: 10; }
+        
+        /* Right Side: Analysis Panel */
+        #analysis-panel { width: 420px; border-left: 1px solid #ccc; display: flex; flex-direction: column; padding: 20px; background: white; }
+        
+        .score-card { background: #e9ecef; padding: 15px; border-radius: 10px; text-align: center; margin-bottom: 20px; }
+        #risk-value { font-size: 24px; font-weight: bold; color: #d9534f; }
+
+        /* Button Styling */
+        #analyze-btn { background: #28a745; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-weight: bold; transition: background 0.3s; }
+        #analyze-btn:hover { background: #218838; }
+        #analyze-btn:disabled { background: #ccc; cursor: not-allowed; }
+
+        /* Chat & Tips */
+        .chat-box { flex-grow: 1; border: 1px solid #ddd; margin-top: 10px; overflow-y: auto; padding: 10px; background: #fafafa; border-radius: 5px; }
+        #tips-container { font-size: 0.95em; line-height: 1.5; color: #333; height: 150px; overflow-y: auto; border-bottom: 1px solid #eee; margin-bottom: 10px; }
+        
+        input[type="text"] { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 5px; box-sizing: border-box; }
+        
+        .loading-spinner { display: none; margin-left: 10px; color: #555; font-size: 14px; }
+    </style>
+</head>
+<body>
+
+    <div id="viewer-container">
+        <div class="controls">
+            <input type="file" id="upload-pdf" accept="application/pdf">
+            <button id="analyze-btn">Analyze with AI</button>
+            <span id="loading-text" class="loading-spinner">Processing...</span>
+        </div>
+        
+        <canvas id="pdf-canvas"></canvas>
+        <div id="highlight-layer"></div>
+    </div>
+
+    <div id="analysis-panel">
+        <div class="score-card">
+            <h2>Risk Score: <span id="risk-value">--</span></h2>
+        </div>
+
+        <h3>Negotiation Tips</h3>
+        <div id="tips-container">
+            <i>Upload a document and click "Analyze" to see legal suggestions...</i>
+        </div>
+        
+        <hr>
+        
+        <h3>Guardian Chat</h3>
+        <div class="chat-box" id="chat-history">
+            <p style="color: #888; font-size: 0.9em;">Ask questions about your contract here.</p>
+        </div>
+        <div style="margin-top: 10px;">
+            <input type="text" id="chat-input" placeholder="e.g., What if I cancel early?">
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
