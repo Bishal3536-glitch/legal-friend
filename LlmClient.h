@@ -20,7 +20,7 @@ public:
 
             struct curl_slist *headers = NULL;
             headers = curl_slist_append(headers, "Content-Type: application/json");
-            headers = curl_slist_append(headers, "Authorization: Bearer AIzaSyA4hhFZrKFvjx7sXxstQruXFLQP-E9paF8");
+            headers = curl_slist_append(headers, "Authorization: Bearer write_your_own api key here ");
 
             curl_easy_setopt(curl, CURLOPT_URL, "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent");
             curl_easy_setopt(curl, CURLOPT_HTTPHEADER, headers);
