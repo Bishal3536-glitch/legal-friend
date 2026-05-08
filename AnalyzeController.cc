@@ -58,8 +58,11 @@ void AnalyzeController::analyze(const HttpRequestPtr &req,
     std::string apiKey = env_key ? env_key : "";
 
     // 5. Final Prompt & Curl (v1beta format from your Quickstart)
-    std::string finalPrompt = "Analyze this legal text for risk. Return ONLY JSON with 'risk_score' (1-10) and 'negotiation_tips' (string). Text: " + sanitizedText;
-    
+    std::string finalPrompt = "Analyze this legal text. Return ONLY JSON with 'risk_score' and 'negotiation_tips'. "
+                           "the risk_score must be between 1-100 and only integers. use easy language for negotiation tips"
+                          "In 'negotiation_tips', provide a bulleted list. "
+                          "Start critical high-risk points with the word 'CRITICAL:' and normal suggestions with 'Note:' .Go to the next line after every point finishes. "
+                          "Text: " + sanitizedText;
     std::string cmd = "curl -s -X POST \"https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent\""
                       " -H \"Content-Type: application/json\""
                       " -H \"X-goog-api-key: " + apiKey + "\""
@@ -79,6 +82,15 @@ void AnalyzeController::analyze(const HttpRequestPtr &req,
     }
 
     std::cout << "Raw AI Response: " << result << std::endl;
+    // After extracting cleanLegalText
+std::string sessionId = "user_1"; // In a real app, this would be a unique UUID
+std::string sessionPath = "/tmp/" + sessionId + ".txt";
+
+std::ofstream sessionFile(sessionPath);
+if (sessionFile.is_open()) {
+    sessionFile << cleanLegalText;
+    sessionFile.close();
+}
 
     // 7. Extract JSON and Callback
     auto res = HttpResponse::newHttpResponse();
@@ -111,4 +123,66 @@ void AnalyzeController::analyze(const HttpRequestPtr &req,
     
     res->setContentTypeCode(CT_APPLICATION_JSON);
     callback(res);
+}
+
+void AnalyzeController::chat(const HttpRequestPtr &req,
+                             std::function<void(const HttpResponsePtr &)> &&callback) {
+    auto json = req->getJsonObject();
+    if (!json) {
+        auto res = HttpResponse::newHttpResponse();
+        res->setBody("{\"answer\": \"Invalid JSON request\"}");
+        callback(res);
+        return;
+    }
+
+    std::string userQuery = (*json)["question"].asString();
+    
+    // 1. Retrieve the document context we saved earlier
+    std::string context;
+    std::ifstream sessionFile("/tmp/db_context.txt"); // Matches your analyze save path
+    if (sessionFile.is_open()) {
+        std::string line;
+        while (std::getline(sessionFile, line)) context += line + " ";
+        sessionFile.close();
+    }
+
+    const char* env_key = std::getenv("LLM_API_KEY");
+    std::string apiKey = env_key ? env_key : "";
+    
+    // 2. Build the prompt (limit context size to avoid shell errors)
+    std::string prompt = "Context: " + context.substr(0, 1500) + ". Question: " + userQuery + ". Give short answears in between one to three lines , give answears to the point , no extra explaination required.";
+    
+    // Sanitize for shell
+    std::string sanitizedPrompt = "";
+    for (char c : prompt) {
+        if (std::isalnum(c) || std::isspace(c)) sanitizedPrompt += c;
+        else sanitizedPrompt += ' ';
+    }
+
+    // 3. Execute CURL
+    std::string cmd = "curl -s -X POST \"https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent\" "
+                      "-H \"Content-Type: application/json\" "
+                      "-H \"X-goog-api-key: " + apiKey + "\" "
+                      "-d \"{\\\"contents\\\": [{\\\"parts\\\":[{\\\"text\\\": \\\"" + sanitizedPrompt + "\\\"}]}]}\"";
+
+    std::string result;
+    std::array<char, 128> buffer;
+    std::unique_ptr<FILE, decltype(&pclose)> pipe(popen(cmd.c_str(), "r"), pclose);
+    if (pipe) {
+        while (fgets(buffer.data(), buffer.size(), pipe.get()) != nullptr) {
+            result += buffer.data();
+        }
+    }
+
+    // --- THE CRITICAL STEP ---
+    auto res = HttpResponse::newHttpResponse();
+    res->setContentTypeCode(CT_APPLICATION_JSON);
+    
+    if (result.empty()) {
+        res->setBody("{\"answer\": \"Error: No response from Gemini.\"}");
+    } else {
+        res->setBody(result); // Send the Gemini JSON string directly to browser
+    }
+    
+    callback(res); // This actually sends the data back to app.js
 }
