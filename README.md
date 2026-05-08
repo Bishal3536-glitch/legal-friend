@@ -12,3 +12,21 @@ after this you might be good to go** oh one thing ,,   change the api key with y
 
 there is a thing you may not have all the dependencies downloaded in your system, download them to let the server work properly  
 before starting the server do not forget to use cmake.. and make command to make the server (compilaiton)
+
+
+added some external improvements for better ui and better error and prompt handling 
+improvement list ---
+1 .in poitn format of the negotiations
+2. add a typing animation in chat_box
+3. shorten the chat of the bot
+4. shorten negotiation tips
+5. easy language
+6. red linig of critical point 
+7. in the place of the white box add a animated legal adive , which will change with time , yello shade transparent and brown border
+8. make the analize button and the white space as centered
+9. make the arc bigger and drag the top of the chat box as equal to the negotiation tip box
+
+
+
+
+
